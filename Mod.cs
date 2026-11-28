@@ -4,10 +4,6 @@ using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
 using SPTarkov.Server.Core.Helpers.Server;
 using SPTarkov.Server.Core.Models.Spt.Mod;
-using SPTarkov.Server.Core.Helpers.Items;
-using SPTarkov.Server.Core.Models.Common;
-using SPTarkov.Server.Core.Models.Enums;
-using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 
 namespace AwesomeCaseResizer;
@@ -39,67 +35,32 @@ public class AwesomeCaseResizerMod(
         // Resolve this mod's folder under SPT_Runtime/user/mods.
         var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
 
-        // We give the path to the mod folder and the file we want to get, giving us the config, supply the files 'type' between the diamond brackets
         var config = modHelper.GetJsonDataFromFile<CaseSizeConfig>(pathToMod, "config.json");
-
-        // logger.Success($"Read property: 'ExampleProperty' from config with value: {config.CaseSizes}");
-        // logger.Info($"Update item db: {globalTable.Configuration.SavagePlayCooldown}");
-        // globalTable.Configuration.SavagePlayCooldown = 1;
-        // TODO: Edit global game settings here
 
         if (config?.CaseSizes is null) return Task.CompletedTask;
 
         foreach (var (id, size) in config.CaseSizes)
         {
-            if (templateTable.Items.TryGetValue(id, out var item))
+            if (size.Width <= 0 || size.Height <= 0)
             {
-                item.Properties!.Width = size.Width;
-                item.Properties!.Height = size.Height;
+                logger.Warning($"[AwesomeCaseResizer] Skipping '{id}' ({size.Name}): Width and Height must be greater than 0.");
+                continue;
+            }
+
+            if (templateTable.Items.TryGetValue(id, out var item) && item.Properties is not null)
+            {
+                item.Properties.Width = size.Width;
+                item.Properties.Height = size.Height;
+            }
+            else
+            {
+                logger.Warning($"[AwesomeCaseResizer] Item template '{id}' ({size.Name}) not found in database.");
             }
         }
 
         logger.Success("[AwesomeCaseResizer] Smallifying all the things ... finished! Go hoard some loot!");
         return Task.CompletedTask;
     }
-
-    // private void EditCaseSizes()
-    // {
-    //     // Resolve this mod's folder under SPT_Runtime/user/mods.
-    //     var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
-
-    //     // We give the path to the mod folder and the file we want to get, giving us the config, supply the files 'type' between the diamond brackets
-    //     var config = modHelper.GetJsonDataFromFile<ModConfig>(pathToMod, "config.json");
-
-    //     logger.Success($"Read property: 'ExampleProperty' from config with value: {config.caseSizes}");
-    //     // logger.Info($"Update item db: {globalTable.Configuration.SavagePlayCooldown}");
-    //     // globalTable.Configuration.SavagePlayCooldown = 1;
-    //     // TODO: Edit global game settings here
-
-    //     if (config?.CaseSizes is null) return;
-
-    //     foreach (var (id, size) in config.CaseSizes)
-    //     {
-    //         if (templateTable.Items.TryGetValue(id, out var item))
-    //         {
-    //             item.Width = size.Width;
-    //             item.Height = size.Height;
-    //         }
-    //     }
-    // }
-
-    // private void EditHideout()
-    // {
-    //     logger.Info($"Hideout areas: {hideoutTable.Areas.Count}");
-    //     // var areas = hideoutTable.Areas;
-    //     // TODO: Edit hideout areas/stages here
-    // }
-
-    // private void EditBots()
-    // {
-    //     logger.Info($"Bot types: {botTable.Types.Count}");
-    //     // var botTypes = botTable.Types;
-    //     // TODO: Edit bot settings here
-    // }
 }
 
 // --- Config model ---
@@ -112,5 +73,5 @@ public class CaseSize
 {
     public int Width { get; set; }
     public int Height { get; set; }
-    public String? DisplayName { get; set; }
+    public String? Name { get; set; }
 }
