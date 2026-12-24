@@ -1,6 +1,6 @@
-# AwesomeCaseResizer (SPT 4.1 Server Mod)
+# AwesomeCaseResizer (SPT 5.0 Server Mod)
 
-Source code for **AwesomeCaseResizer**, a lightweight C# server mod for **Single Player Tarkov (SPT 4.1.x)** that modifies container template exterior dimensions (`Width` and `Height`) at server preload.
+Source code for **AwesomeCaseResizer**, a lightweight C# server mod for **Single Player Tarkov (SPT 5.0.x)** that modifies container template exterior dimensions (`Width` and `Height`) at server preload.
 
 ## How It Works
 - **Preload Injection:** Hooks into `OnLoadOrder.Preload + 1` via `IOnLoad` so item template dimensions are updated after database tables initialize and before player profiles are loaded.
@@ -8,7 +8,7 @@ Source code for **AwesomeCaseResizer**, a lightweight C# server mod for **Single
 
 ## Prerequisites
 - **.NET 10.0 SDK** (`net10.0`)
-- NuGet packages referenced automatically in `AwesomeCaseResizer.csproj` (`SPTushonka.Common`, `SPTushonka.DI`, `SPTushonka.Server.Core` v`4.1.6`)—no manual local DLL path edits required.
+- NuGet packages referenced automatically in `AwesomeCaseResizer.csproj` (`SPTushonka.Common`, `SPTushonka.DI`, `SPTushonka.Server.Core` v`5.0.0`)—no manual local DLL path edits required.
 
 ## Building from Source
 1. Clone the repository:
